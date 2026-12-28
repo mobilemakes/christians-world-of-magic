@@ -5,13 +5,13 @@ const RIVALS = [ // name, title, schools, cloth tint
   ['Aurel Dawnmere', 'The High Magister', ['light', 'air'], '#fff0c0'], ['Malachar', 'The Hollow Hand', ['shadow', 'fire', 'ice', 'storm'], '#b89890'],
 ];
 KINDS.rival = { ...KINDS.hexer, n: 'Rival', sp: 3.2, dmg: 10, wind: .6, pts: 150, duel: 1, ranged: { sp: 18 } }; ACTORS.rival = 'wizard'; STRIDE.walk.rival = 1.25;
-const rivalOf = n => { const [name, ...r] = RIVALS[(n - 1) % RIVALS.length], lap = (n - 1) / RIVALS.length | 0; return [name + (lap ? ' ' + ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Math.min(8, lap - 1)] : ''), ...r]; };
+let rivalOf = n => { const [name, ...r] = RIVALS[(n - 1) % RIVALS.length], lap = (n - 1) / RIVALS.length | 0; return [name + (lap ? ' ' + ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Math.min(8, lap - 1)] : ''), ...r]; };
 // A rival of level n. Everything keeps climbing: health and damage without a ceiling, then faster bolts, shorter pauses, better aim, more wards, and from the sixth on two spells at a time.
 function rank(e, n, name, tint, schools) {
   e.lv = n; e.size = 1.04; e.K = { ...KINDS.rival, n: name, sp: 3 + Math.min(3, n * .2), dmg: (8 + n * 1.5) * Math.pow(1.05, n - 1) }; e.hp = e.max = (300 + 100 * n) * Math.pow(1.09, n - 1); e.schools = n > 8 ? [...new Set([...schools, 'storm', 'ice', 'fire'])] : schools; e.cd = 2.4; e.side = 1; e.turn = 1.5; e.guard = e.guardCd = e.immune = 0; e.heals = Math.min(4, n / 3 | 0); e.m.mat.color.set(tint);
 }
 function startDuel(n) {
-  game.wave = n; game.rest = 0; hourTo = n - 1; game.queue = []; game.next = 1; const [name, title, schools, tint] = rivalOf(n);
+  if (HALL.on) hallMend(); game.wave = n; game.rest = 0; hourTo = HALL.on ? HALLH : n - 1; game.queue = []; game.next = 1; const [name, title, schools, tint] = rivalOf(n);
   for (const z of zones) z.t = 999, z.end = null; for (const w of walls) w.t = 999; for (const s of shots) s.life = 0;
   player.pos.set(0, 1.7, 7); yaw = 0; pitch = 0; player.hp = player.maxHp; player.mana = player.maxMana; const e = spawnFoe('rival', 0, -4);
   rank(e, n, name, tint, schools);

@@ -22,12 +22,12 @@ function stepShots(dt) {
     s.pos.addScaledVector(s.vel, dt); s.mesh.position.copy(s.pos);
     if (s.body && s.roll) s.mesh.rotation.x += dt * 9; else s.mesh.lookAt(s.pos.clone().add(s.vel));
     if (Math.random() < dt * 60) puff(s.sch, s.pos, s.r > .5 ? 2 : 1, .8, { spread: s.r * .6, size: s.foe ? .28 : undefined });
-    const g = groundH(s.pos.x, s.pos.z);
+    const g = groundH(s.pos.x, s.pos.z); if (HALL.on && hallOut(s.pos)) end = 1;
     if (s.roll) { s.pos.y = g + s.r; if (!LAND.on && Math.hypot(s.pos.x, s.pos.z) > 42) end = 1; } else if (s.pos.y < g + .05) { s.pos.y = g + .05; end = 1; }
     if (s.foe) {
       const d = player.pos.clone().add(v3(0, -.5, 0)).distanceTo(s.pos);
       if (player.fx.dome && d < 3.2) { if (player.fx.dome.reflect && s.by && !s.by.dead) { s.foe = 0; s.vel = mid(s.by).sub(s.pos).setLength(s.speed * 1.5); s.dmg *= 2; s.t = 0; s.speed *= 1.5; s.home = 6; s.to = s.by; } else end = 1; puff('light', s.pos, 8, 3); }
-      else if (d < .75) { if (s.by?.K.duel) sting(s.sch, s.dmg, s.by); else hurtPlayer(s.dmg, s.by); end = 1; }
+      else if (d < .75) { if (s.by?.K.duel) sting(s.sch, s.dmg, s.by); else hurtPlayer(s.dmg, s.by, s.sch); end = 1; }
       else for (const a of LAND.on ? [...allies, ...folk] : allies) if (!a.fly && Math.hypot(a.x - s.pos.x, a.z - s.pos.z) < .9 && s.pos.y < g + 3) { a.hp -= s.dmg; if (a.folk) a.ouch = .35; end = 1; break; }
       for (const w of walls) if (inWall(w, s.pos, .5)) end = 1; if (!end && clash(s)) end = 1;
     } else for (const e of foes) if (!e.dead && !s.seen.has(e) && mid(e).distanceTo(s.pos) < e.K.h * .42 * e.size + s.r + .15) {
@@ -279,7 +279,7 @@ const SPELLS = {
     D: ['Stone Golem', 'A guardian that foes attack first.', 28, c => summon('golem', c.ahead(3))],
     DL: ['Aurora Stag', 'A gentle spirit of the northern lights. It heals you and scares wraiths away.', 24, c => summon('stag', c.ahead(3))],
     L: ['Firefly Swarm', 'A dozen lights sting on their own.', 18, c => { for (let i = 0; i < 12; i++) later(() => shoot({ pos: c.o.clone(), dir: c.dir.clone().add(rndDir(.9)), speed: 11, home: 5, sch: 'summon', dmg: 7, r: .1, life: 6 }), i * 60); }],
-    UL: ['Emerald Dragon', 'Call the dragon. Stand back.', 48, c => { summon('dragon', c.ahead(-6)); shake(.6); boom(.7); game.wash('#0a5a3a'); }],
+    UL: ['Emerald Phoenix', 'Call a phoenix of green fire. Stand back.', 48, c => { summon('dragon', c.ahead(-6)); shake(.6); boom(.7); game.wash('#0a5a3a'); }],
   },
   alter: {
     T: ['Shrink', 'A smaller foe hits softer and hurts more.', 5, c => fire(c, { dmg: 7, st: ['shrink', 7] })],
